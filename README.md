@@ -25,5 +25,9 @@ Current version: Kambat_v0.zip (has everything needed to run)
 - Customize the start and end screens
 - Kick animation is high kick, but kick's hitbox should be low; find proper low kick animation sprites
 
+### Medium Priority
+- Separate special attacks (freeze for sub-zero, get over here for scorpion)
+- Fatalities
+
 ### Low Priority
 - Easter egg... :)
