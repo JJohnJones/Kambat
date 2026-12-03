@@ -2,7 +2,7 @@
 
 Current version: Kambat_v0.zip (has everything needed to run)
 
----
+
 
 
 ## Current Unresolved Issues
@@ -16,7 +16,7 @@ Current version: Kambat_v0.zip (has everything needed to run)
 - Crouch animation switches between both frames instead of stopping at the lowest position (last frame of crouch frames)
 
 
----
+
 ## Features To Be Implemented
 ### High Priority
 - Add a sprite for the special attack's projectile
