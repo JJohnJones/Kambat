@@ -8,8 +8,10 @@ Current version: Kambat_v0.zip (has everything needed to run)
 ## Current Unresolved Issues
 ### High Priority
 - First run after uploading to board causes both players to not appear on the screen, as well as being at zero health
-- Special attack has no cooldown, allowing it to be spammed
-- Special attack projectile height is slightly too low compared to location of hands for the sprite
+- ~~Special attack has no cooldown, allowing it to be spammed~~
+- ~~Special attack projectile height is slightly too low compared to location of hands for the sprite~~
+- Special attack projectile needs to be offset from player hands slightly
+- Special attack projectile needs slight delay before appearing to align with attack animation
 
 ### Low Priority
 - Jump animation looks slightly off
