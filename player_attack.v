@@ -22,17 +22,20 @@ module player_attack (
     localparam PROJ_SPEED = 10'd8;  // Pixels per frame
     localparam BLK_MAX    = 8'd180; // 3 seconds @ 60 Hz
     localparam BLK_CD_T   = 6'd60;  // 1 second cooldown
-    localparam SPECIAL_CD = 8'd180; // 3 seconds cooldown
+    localparam SPECIAL_CD = 8'd120; // 2 seconds cooldown
     localparam ATK_NONE   = 2'd0;
     localparam ATK_PUNCH  = 2'd1;
     localparam ATK_KICK   = 2'd2;
     localparam ATK_SPEC   = 2'd3;
+
 
     reg [7:0] atk_timer;
     reg [7:0] blk_dur;
     reg [9:0] proj_x, proj_y;
     reg       proj_dir;
     reg  [7:0] special_cd;
+	reg special_visible;
+
 
     // Hitbox lookup
     always @(*) begin
@@ -48,16 +51,24 @@ module player_attack (
                 ay1 = y + 10'd50; ay2 = y + 10'd83;
             end
             ATK_SPEC: begin
-                ax1 = proj_x;
-                ax2 = proj_x + PROJ_W;
-                ay1 = proj_y;
-                ay2 = proj_y + PROJ_H + 10'd15; // extra height for collision
-            end
+					 if (special_visible) begin
+						  ax1 = proj_x;
+						  ax2 = proj_x + PROJ_W;
+						  ay1 = proj_y;
+						  ay2 = proj_y + PROJ_H + 10'd15;
+					 end else begin
+						  ax1 = 10'd0;
+						  ax2 = 10'd0;
+						  ay1 = 10'd0;
+						  ay2 = 10'd0;
+					 end
+				end
             default: begin
                 ax1 = 10'd0; ax2 = 10'd0; ay1 = 10'd0; ay2 = 10'd0;
             end
         endcase
     end
+
 
     always @(posedge clk) begin
         if (rst) begin
@@ -71,6 +82,7 @@ module player_attack (
             proj_x    <= 10'd0;
             proj_y    <= 10'd0;
             proj_dir  <= 1'b1;
+            special_visible <= 1'b0;
         end else if (frame_tick && playing && alive) begin
             // 3-second block timer + 1-second cooldown
             if (blk_cd > 0) begin
@@ -97,19 +109,24 @@ module player_attack (
 
             // Attacks & flying special projectile
             if (atk_type == ATK_SPEC) begin
-                if (atk_timer > 0) begin
+                if (atk_timer > 0)
                     atk_timer <= atk_timer - 8'd1;
-                end
-
-                if (hit_landed ||
-                    (proj_dir  && proj_x >= 10'd640 - PROJ_W - PROJ_SPEED) ||
-                    (!proj_dir && proj_x <= PROJ_SPEED)) begin
-                    atk_timer <= 8'd0;
-                    atk_type <= ATK_NONE;
-                    atk_hit  <= 1'b0;
-                    special_cd <= 8'd0;
-                end else if (atk_timer <= 8'd170) begin
-                    proj_x <= proj_dir ? (proj_x + PROJ_SPEED) : (proj_x - PROJ_SPEED);
+						  
+                if (special_visible) begin
+						 if (hit_landed ||
+							  (proj_dir  && proj_x >= 10'd640 - PROJ_W - PROJ_SPEED) ||
+							  (!proj_dir && proj_x <= PROJ_SPEED)) begin
+							  atk_timer <= 8'd0;
+							  atk_type <= ATK_NONE;
+							  atk_hit  <= 1'b0;
+							  special_cd <= 8'd0;
+							  special_visible <= 1'b0;
+						 end else begin
+								proj_x <= proj_dir ? (proj_x + PROJ_SPEED) : (proj_x - PROJ_SPEED);
+						 end
+					 end
+					 if (!special_visible && atk_timer <= 8'd155) begin //special attack delay
+								special_visible <= 1'b1;
                 end
             end else if (atk_timer > 0) begin
                 atk_timer <= atk_timer - 8'd1;
@@ -128,10 +145,11 @@ module player_attack (
                     atk_hit   <= 1'b0;
                 end else if (k_spec && special_cd == SPECIAL_CD) begin
                     atk_type  <= ATK_SPEC;
-                    atk_timer <= 8'd120;
+                    atk_timer <= 8'd180;
                     atk_hit   <= 1'b0;
+						  special_visible <= 1'b0;
                     proj_dir  <= facing_r;
-                    proj_x    <= facing_r ? (x + P_WIDTH) : ((x > PROJ_W) ? (x - PROJ_W) : 10'd0);
+                    proj_x    <= facing_r ? (x + P_WIDTH + 10'd10) : ((x > PROJ_W) ? (x - PROJ_W - 10'd10) : 10'd0);
                     proj_y    <= y - 10'd30;
                 end
             end
